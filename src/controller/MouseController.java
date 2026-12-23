@@ -1,6 +1,7 @@
 package controller;
 
 import model.Board;
+import model.Move;
 import model.Square;
 import view.BoardPanel;
 
@@ -19,8 +20,10 @@ public class MouseController extends MouseAdapter {
     public void mousePressed(MouseEvent e) {
         int row = boardPanel.toRow(e.getY());
         int col = boardPanel.toColumn(e.getX());
-        if (row == -1 || col == -1) {
-            return; // a kereten kattintott
+        if (row == -1 || col == -1) { // a tablan kivuli kattintas
+            selected = null;
+            boardPanel.setSelectedSquare(null);
+            return;
         }
         Square clicked = new Square(row, col);
         if (selected == null) {
@@ -32,7 +35,8 @@ public class MouseController extends MouseAdapter {
         } else {
             // masodik kattintas: ugyanarra = megse, mashova = lepes
             if (!clicked.equals(selected)) {
-                board.movePiece(selected, clicked);
+                Move move = new Move(selected,clicked,board.getPieceByCode(selected.row(),selected.col()),board.getPieceByCode(clicked.row(),clicked.col()));
+                board.makeMove(move);
             }
             selected = null;
             boardPanel.setSelectedSquare(null); // ez a repaint-et is meghivja
