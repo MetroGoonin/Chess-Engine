@@ -1,17 +1,14 @@
 package view;
-
 import java.awt.*;
-
-// kod -> kep; a tomb indexe kod + 6, mert a kodok -6..6 kozottiek
+//betoltunk assestsbol minden babut
+// a tomb indexe = kod+6, mert -6 a legkisebb kod es 0tol indexelunk
 public class PieceImages {
     private static final String[] NAMES = {
             "black_king", "black_queen", "black_rook", "black_bishop", "black_knight", "black_pawn",
             null,
             "white_pawn", "white_knight", "white_bishop", "white_rook", "white_queen", "white_king"
     };
-
     private final Image[] images = new Image[NAMES.length];
-
     public PieceImages() {
         for (int i = 0; i < NAMES.length; i++) {
             if (NAMES[i] != null) {
@@ -19,10 +16,7 @@ public class PieceImages {
             }
         }
     }
-
     public Image get(int pieceCode) {
         return images[pieceCode + 6];
     }
-
-    // loadImage ugyanaz, mint a GamePanel-ben
 }

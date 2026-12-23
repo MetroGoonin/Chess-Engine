@@ -9,7 +9,7 @@ public class GameFrame extends JFrame {
         setTitle("Chess");
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         setResizable(false);
-        setLayout(new BorderLayout());
+        setLayout(new CardLayout());
         ImageIcon icon = new ImageIcon("Assets/icon.png");
         setIconImage(icon.getImage());
         // macOS-en a Dock ikont csak igy lehet beallitani

@@ -54,6 +54,8 @@ public class Board {
     public int getPieceByCode(int row, int col){
         return board[row][col];
     }
-
-
+    public void movePiece(Square from, Square to) {
+        board[to.row()][to.col()] = board[from.row()][from.col()]; // ami a celmezon volt, az "leutodik"
+        board[from.row()][from.col()] = EMPTY;
+    }
 }

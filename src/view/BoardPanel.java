@@ -1,12 +1,10 @@
 package view;
 
 import model.Board;
+import model.Square;
 
-import javax.imageio.ImageIO;
 import javax.swing.*;
 import java.awt.*;
-import java.io.File;
-import java.io.IOException;
 
 public class BoardPanel extends JPanel {
     public static final int SCALE = 8;
@@ -18,12 +16,12 @@ public class BoardPanel extends JPanel {
     public static final int BORDER = SOURCE_BORDER * SCALE;      // 64
     public static final int SQUARE_SIZE = SOURCE_SQUARE * SCALE; // 64
     // eger pozicio -> oszlop; -1 ha a kereten kattintott
-    private int toColumn(int mouseX) {
+    public int toColumn(int mouseX) {
         int col = (mouseX - BORDER) / SQUARE_SIZE;
         return (mouseX >= BORDER && col < 8) ? col : -1;
     }
 
-    private int toRow(int mouseY) {
+    public int toRow(int mouseY) {
         int row = (mouseY - BORDER) / SQUARE_SIZE;
         return (mouseY >= BORDER && row < 8) ? row : -1;
     }
@@ -39,12 +37,19 @@ public class BoardPanel extends JPanel {
     private final Board board;
     private final Image boardImage;
     private final PieceImages pieceImages;
+    private final Image selectedImage;
+    private Square selectedSquare;       // null = nincs kijeloles
 
     public BoardPanel(Board board) {
         this.board = board;
         boardImage = ImageLoader.loadImage("Assets/board.png");
         this.pieceImages = new PieceImages();
+        selectedImage = ImageLoader.loadImage("Assets/Moves/selected.png");
         setPreferredSize(new Dimension(BOARD_SIZE, BOARD_SIZE));
+    }
+    public void setSelectedSquare(Square square) {
+        this.selectedSquare = square;
+        repaint(); // a kijeloles valtozott, ujra kell rajzolni
     }
     @Override
     protected void paintComponent(Graphics g) {
@@ -55,7 +60,10 @@ public class BoardPanel extends JPanel {
                 RenderingHints.VALUE_INTERPOLATION_NEAREST_NEIGHBOR);
 
         g2.drawImage(boardImage, 0, 0, BOARD_SIZE, BOARD_SIZE, this);
-
+        if (selectedSquare != null) {
+            g2.drawImage(selectedImage, squareX(selectedSquare.col()), squareY(selectedSquare.row()),
+                    SQUARE_SIZE, SQUARE_SIZE, this);
+        }
         for (int row = 0; row < Board.SIZE; row++) {
             for (int col = 0; col < Board.SIZE; col++) {
                 int code = board.getPieceByCode(row, col);
