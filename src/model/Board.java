@@ -21,13 +21,15 @@ public class Board {
     private boolean canCastleBlackKingSide;
     private boolean canCastleBlackQueenSide;
     private Square enPassantSquare;
-    private String upNext;
-    private class BoardState{
+    private Square whiteKingPos;
+    private Square blackKingPos;
+    private int upNext;
+    private static final class BoardState{
         private Square enPassantSquare;
-        public boolean canCastleWhiteKingSide;
-        public boolean canCastleWhiteQueenSide;
-        public boolean canCastleBlackKingSide;
-        public boolean canCastleBlackQueenSide;
+        private boolean canCastleWhiteKingSide;
+        private boolean canCastleWhiteQueenSide;
+        private boolean canCastleBlackKingSide;
+        private boolean canCastleBlackQueenSide;
         public BoardState(Square enPassantSquare, boolean canCastleWhiteKingSide, boolean canCastleWhiteQueenSide, boolean canCastleBlackKingSide, boolean canCastleBlackQueenSide) {
             this.enPassantSquare = enPassantSquare;
             this.canCastleWhiteKingSide = canCastleWhiteKingSide;
@@ -65,11 +67,13 @@ public class Board {
                 {0,0,0,0,0,0,0,0},
                 {1,1,1,1,1,1,1,1},
                 {4,2,3,5,6,3,2,4}};
-        upNext = "White";
+        upNext = 1;
         canCastleWhiteKingSide = true;
         canCastleWhiteQueenSide = true;
         canCastleBlackKingSide = true;
         canCastleBlackQueenSide = true;
+        blackKingPos = new Square(0,4);
+        whiteKingPos = new Square(7,4);
     }
     public Board(){
         initBoard();
@@ -77,15 +81,7 @@ public class Board {
         stateQ = new ArrayDeque<>();
     }
     private void endTurn(){
-        if(upNext.equals("White")){
-            upNext = "Black";
-        }
-        else{
-            upNext = "White";
-        }
-    }
-    public String getPieceByName(int row,int col){
-        return piece.get(board[row][col]);
+       upNext*=-1;
     }
     public int getPieceByCode(int row, int col){
         return board[row][col];
@@ -96,6 +92,14 @@ public class Board {
         canCastleWhiteQueenSide = state.canCastleWhiteQueenSide;
         canCastleBlackQueenSide = state.canCastleBlackQueenSide;
         canCastleBlackKingSide = state.canCastleBlackKingSide;
+    }
+    private void updateKingPos(Square newPos){
+        if(upNext == 1){
+            whiteKingPos = newPos;
+        }
+        else{
+            blackKingPos = newPos;
+        }
     }
     private void castleRightHelper(Square sqr){
         if(sqr.row() == 7){
@@ -144,7 +148,7 @@ public class Board {
             case 2: //double forward with pawn
                 int passantRow = to.row();
                 int passantCol = to.col();
-                if(upNext.equals("White")){ //ha feher akkor egyel lennebb van
+                if(upNext == 1){ //ha feher akkor egyel lennebb van
                     passantRow++;
                 }
                 else { //ha fekete egyel fennebb
@@ -169,7 +173,7 @@ public class Board {
             case 4://enpassant
                 int captureRow = to.row();
                 int captureCol = to.col();
-                if(upNext.equals("White")){ //ha feher akkor egyel lennebb van
+                if(upNext == 1){ //ha feher akkor egyel lennebb van
                     captureRow++;
                 }
                 else { //ha fekete egyel fennebb
@@ -183,6 +187,9 @@ public class Board {
                 break;
         }
         updateCastleRights(move);
+        if(piece == KING || piece == -KING){
+            updateKingPos(to);
+        }
         board[to.row()][to.col()] = piece; //mozgatjuk a babut az uj poziciojara
 
         endTurn();
@@ -202,7 +209,7 @@ public class Board {
             case 3://castle
                 //bastya visszahelyezese
                 int whoseRook = ROOK;
-                if(upNext.equals("Black"))
+                if(upNext == -1)
                     whoseRook = -ROOK;
                 if(to.col() == 2){
                     board[to.row()][0] = whoseRook;
@@ -215,28 +222,31 @@ public class Board {
                 break;
             case 4://enpassant
                 int whosePawn = PAWN;
-                if(upNext.equals("White"))
+                if(upNext == 1)
                     whosePawn = -PAWN;
                 board[from.row()][to.col()] = whosePawn;
                 break;
             case 5://promotion
                 break; //egyelore ures, az eredeti babut kaptuk vissza a move.getMovedPiecebol
         }
+        if(piece == KING || piece == -KING){
+            updateKingPos(from);
+        }
         updateBoardByBoardState(targetState);
     }
-    public boolean isCanCastleBlackKingSide() {
+    public boolean canCastleBlackKingSide() {
         return canCastleBlackKingSide;
     }
 
-    public boolean isCanCastleWhiteKingSide() {
+    public boolean canCastleWhiteKingSide() {
         return canCastleWhiteKingSide;
     }
 
-    public boolean isCanCastleWhiteQueenSide() {
+    public boolean canCastleWhiteQueenSide() {
         return canCastleWhiteQueenSide;
     }
 
-    public boolean isCanCastleBlackQueenSide() {
+    public boolean canCastleBlackQueenSide() {
         return canCastleBlackQueenSide;
     }
 
@@ -244,7 +254,14 @@ public class Board {
         return enPassantSquare;
     }
 
-    public String getUpNext() {
+    public int getUpNext() {
         return upNext;
+    }
+    public Square getWhiteKingPos() {
+        return whiteKingPos;
+    }
+
+    public Square getBlackKingPos() {
+        return blackKingPos;
     }
 }

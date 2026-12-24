@@ -1,6 +1,4 @@
 package model;
-
-import java.awt.event.MouseAdapter;
 import java.util.Objects;
 
 public class Move {
@@ -16,7 +14,7 @@ public class Move {
         this.movedPiece = movedPiece;
         this.capturePiece = capturePiece;
         this.moveType = 1;
-        this.promotionPiece = -1;
+        this.promotionPiece = Board.EMPTY;
     }
     public Move(Square from,Square to, int movedPiece,int capturePiece,int moveType,int promotionPiece){
         this.to = to;

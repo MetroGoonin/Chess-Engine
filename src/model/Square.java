@@ -1,7 +1,5 @@
 package model;
-
 import java.util.Objects;
-
 public class Square {
     private final int row;
     private final int col;

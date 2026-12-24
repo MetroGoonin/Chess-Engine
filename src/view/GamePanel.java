@@ -2,14 +2,15 @@ package view;
 
 import controller.MouseController;
 import model.Board;
+import model.Game;
 
 import javax.swing.*;
 
 public class GamePanel extends JPanel {
     public GamePanel() {
-        Board board = new Board();
-        BoardPanel boardPanel = new BoardPanel(board);
-        MouseController mouseController = new MouseController(boardPanel,board);
+        Game game = new Game();
+        BoardPanel boardPanel = new BoardPanel(game);
+        MouseController mouseController = new MouseController(boardPanel,game);
         boardPanel.addMouseListener(mouseController);
         add(boardPanel);
     }
