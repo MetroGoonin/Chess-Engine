@@ -1,9 +1,6 @@
 package view;
 
-import model.Board;
-import model.Game;
-import model.MoveGenerator;
-import model.Square;
+import model.*;
 
 import javax.swing.*;
 import java.awt.*;
@@ -22,6 +19,7 @@ public class BoardPanel extends JPanel {
     private final Image captureImage;
     private final Image checkImage;
     private List<Square> targetSquares = List.of(); // a kijelolt babu celmezoi
+    private final JLabel eval;
     // eger pozicio -> oszlop; -1 ha a kereten kattintott
     public int toColumn(int mouseX) {
         int col = (mouseX - BORDER) / SQUARE_SIZE;
@@ -45,6 +43,7 @@ public class BoardPanel extends JPanel {
     private final Image boardImage;
     private final PieceImages pieceImages;
     private final Image selectedImage;
+    private final Image highlightImage;
     private Square selectedSquare;       // null = nincs kijeloles
 
     public BoardPanel(Game game) {
@@ -52,10 +51,17 @@ public class BoardPanel extends JPanel {
         boardImage = ImageLoader.loadImage("Assets/board.png");
         this.pieceImages = new PieceImages();
         selectedImage = ImageLoader.loadImage("Assets/Moves/selected.png");
+        highlightImage = ImageLoader.loadImage("Assets/Moves/highlight.png");
         moveImage = ImageLoader.loadImage("Assets/Moves/legal_empty.png");
         captureImage = ImageLoader.loadImage("Assets/Moves/legal_capture.png");
         checkImage = ImageLoader.loadImage("Assets/Moves/check.png");
         setPreferredSize(new Dimension(BOARD_SIZE, BOARD_SIZE));
+        eval = new JLabel("Evaluation: 0");
+        eval.setBackground(new Color(153, 88, 107));
+        add(eval);
+    }
+    public void setEval(double evaluation){
+        this.eval.setText("Evaluation: " + evaluation);
     }
     public void setSelectedSquare(Square square) {
         this.selectedSquare = square;
@@ -65,6 +71,7 @@ public class BoardPanel extends JPanel {
         this.targetSquares = squares;
         repaint();
     }
+
     @Override
     protected void paintComponent(Graphics g) {
         super.paintComponent(g);
@@ -77,6 +84,13 @@ public class BoardPanel extends JPanel {
         if (selectedSquare != null) {
             g2.drawImage(selectedImage, squareX(selectedSquare.col()), squareY(selectedSquare.row()),
                     SQUARE_SIZE, SQUARE_SIZE, this);
+        }
+        Move lastMove = game.getLastMove();
+        if (lastMove != null) {
+            Square from = lastMove.getFrom();
+            Square to = lastMove.getTo();
+            g2.drawImage(highlightImage, squareX(from.col()), squareY(from.row()), SQUARE_SIZE, SQUARE_SIZE, this);
+            g2.drawImage(highlightImage, squareX(to.col()), squareY(to.row()), SQUARE_SIZE, SQUARE_SIZE, this);
         }
         Board board = game.getBoard();
         // celmezok: ures mezon pont, babun keret

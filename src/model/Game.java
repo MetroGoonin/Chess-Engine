@@ -8,14 +8,13 @@ public class Game {
     private int status; // 1 = ongoing, 2 = checkmate, 3 = stalemate
     private List<Move> legalMoves;
     private final List<Move> moveHistory;
-
+    private boolean inCheck;
     public Game(){
         board = new Board();
         status = 1;
         legalMoves = MoveGenerator.getLegalMoves(board);
         moveHistory = new ArrayList<>();
     }
-
     public Board getBoard() {
         return board;
     }
@@ -24,6 +23,9 @@ public class Game {
         return status;
     }
 
+    public boolean isInCheck() {
+        return inCheck;
+    }
     public void playMove(Move move){
         if(status != 1) //game is over
             return;
@@ -31,7 +33,7 @@ public class Game {
         board.makeMove(move);
         moveHistory.add(move);
         legalMoves = MoveGenerator.getLegalMoves(board);
-        boolean inCheck = MoveGenerator.isKingInCheck(board);
+        inCheck = MoveGenerator.isKingInCheck(board);
         boolean hasLegalMoves = !legalMoves.isEmpty();
         if(inCheck && !hasLegalMoves)
             status = 2;
@@ -50,5 +52,14 @@ public class Game {
         return legalMoves.stream()
                 .filter(move -> move.getFrom().equals(from) && move.getTo().equals(to))
                 .toList();
+    }
+
+    public Move getLastMove() {
+        if(moveHistory.isEmpty())
+            return null;
+        return moveHistory.getLast();
+    }
+    public List<Move> getLegalMoves() {
+        return legalMoves;
     }
 }

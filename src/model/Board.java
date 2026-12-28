@@ -1,9 +1,6 @@
 package model;
 
-import java.util.ArrayDeque;
-import java.util.Deque;
-import java.util.HashMap;
-import java.util.Map;
+import java.util.*;
 
 public class Board {
     public static final int EMPTY = 0;
@@ -78,6 +75,22 @@ public class Board {
     public Board(){
         initBoard();
         initPiece();
+        stateQ = new ArrayDeque<>();
+    }
+
+    public Board(Board other) {
+        board = new int[SIZE][];
+        for (int row = 0; row < SIZE; row++) {
+            board[row] = other.board[row].clone();
+        }
+        canCastleWhiteKingSide = other.canCastleWhiteKingSide;
+        canCastleWhiteQueenSide = other.canCastleWhiteQueenSide;
+        canCastleBlackKingSide = other.canCastleBlackKingSide;
+        canCastleBlackQueenSide = other.canCastleBlackQueenSide;
+        enPassantSquare = other.enPassantSquare;
+        whiteKingPos = other.whiteKingPos;
+        blackKingPos = other.blackKingPos;
+        upNext = other.upNext;
         stateQ = new ArrayDeque<>();
     }
     private void endTurn(){

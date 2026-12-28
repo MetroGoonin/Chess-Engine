@@ -1,30 +1,38 @@
-package controller;
+package player;
 
-import model.Board;
-import model.Game;
-import model.Move;
-import model.Square;
+import model.*;
 import view.BoardPanel;
 
 import javax.swing.*;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.util.List;
+import java.util.function.Consumer;
 
-public class MouseController extends MouseAdapter {
+public class HumanPlayer extends MouseAdapter implements Player {
+    private Consumer<EvalResult> playMove;
+    private int color;
     private final BoardPanel boardPanel;
-    private final Game game;
+    private Game game;
     private static final String[] PROMOTION_NAMES = {"Queen", "Rook", "Bishop", "Knight"};
     private static final int[] PROMOTION_PIECES = {Board.QUEEN, Board.ROOK, Board.BISHOP, Board.KNIGHT};
     private Square selected;
-    public MouseController(BoardPanel boardPanel, Game game){
-        this.boardPanel = boardPanel;
+
+    @Override
+    public void requestMove(Game game, int color, Consumer<EvalResult> playMove) {
+        this.color = color;
+        this.playMove = playMove;
         this.game = game;
     }
+
+    public HumanPlayer(BoardPanel boardPanel) {
+        this.boardPanel = boardPanel;
+    }
+
     @Override
     public void mousePressed(MouseEvent e) {
-        if (game.getStatus() != 1) {
-            return; // vege a jatseknak, nem lehet lepni
+        if (playMove == null) {
+            return; //nem mi vagyunk soron ugyhogy nincs ertelme a kattintasokat feldolgozni
         }
         int row = boardPanel.toRow(e.getY());
         int col = boardPanel.toColumn(e.getX());
@@ -33,21 +41,22 @@ public class MouseController extends MouseAdapter {
             return;
         }
         Square clicked = new Square(row, col);
-
         // masodik kattintas egy legalis celmezore: lepunk
         if (selected != null) {
             List<Move> moves = game.getMoves(selected, clicked);
             if (!moves.isEmpty()) {
-                game.playMove(chooseMove(moves));
+                Move chosen = chooseMove(moves);
                 clearSelection();
-                showResultIfGameOver();
+                Consumer<EvalResult> temp = playMove;
+                playMove = null;
+                temp.accept(new EvalResult(chosen,0));
                 return;
             }
         }
 
         // kulonben: sajat babura kattintva azt jeloljuk ki, mashova kattintva torlunk
         Board board = game.getBoard();
-        boolean ownPiece = board.getPieceByCode(row, col) * board.getUpNext() > 0;
+        boolean ownPiece = board.getPieceByCode(row, col) * color > 0;
         if (ownPiece && !clicked.equals(selected)) {
             select(clicked);
         } else {
@@ -66,6 +75,7 @@ public class MouseController extends MouseAdapter {
         boardPanel.setSelectedSquare(null);
         boardPanel.setTargetSquares(List.of());
     }
+
     private Move chooseMove(List<Move> moves) {
         if (moves.size() == 1) {
             return moves.get(0);
@@ -80,15 +90,4 @@ public class MouseController extends MouseAdapter {
                 .orElse(moves.get(0));
     }
 
-    private void showResultIfGameOver() {
-        int status = game.getStatus();
-        if (status == 2) {
-            // matt: aki most kovetkezne, az vesztett
-            String winner = game.getBoard().getUpNext() == 1 ? "Black" : "White";
-            JOptionPane.showMessageDialog(boardPanel, "Checkmate! " + winner + " wins.");
-        } else if (status == 3) {
-            JOptionPane.showMessageDialog(boardPanel, "Stalemate, draw.");
-
-        }
-    }
 }
